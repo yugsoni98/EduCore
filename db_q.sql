@@ -180,4 +180,15 @@ CREATE TABLE course (
     status INTEGER DEFAULT 1
 );
 
+CREATE TABLE section (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    created_by INTEGER NOT NULL,
+    updated_by INTEGER NOT NULL,
+    institute_id INTEGER NOT NULL,
+    status INTEGER DEFAULT 1
+);
+
 --token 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
