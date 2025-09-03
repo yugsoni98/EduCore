@@ -169,4 +169,15 @@ CREATE TABLE academic_year (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
+CREATE TABLE course (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    created_by INTEGER NOT NULL,
+    updated_by INTEGER NOT NULL,
+    institute_id INTEGER NOT NULL,
+    status INTEGER DEFAULT 1
+);
+
 --token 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
