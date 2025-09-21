@@ -5,6 +5,10 @@ CREATE TABLE modules (
 );
 INSERT INTO modules (name) VALUES ('Institute Management');
 INSERT INTO modules (name) VALUES ('Role Management');
+INSERT INTO modules (name) VALUES ('Academic Year');
+INSERT INTO modules (name) VALUES ('School Course');
+INSERT INTO modules (name) VALUES ('Section');
+INSERT INTO modules (name) VALUES ('Subject');
 
 -- Table: sub_modules
 CREATE TABLE sub_modules (
@@ -20,16 +24,30 @@ INSERT INTO sub_modules (module_id, name) VALUES (2, 'Add Role');
 INSERT INTO sub_modules (module_id, name) VALUES (2, 'View Role');
 INSERT INTO sub_modules (module_id, name) VALUES (2, 'Edit Role');
 INSERT INTO sub_modules (module_id, name) VALUES (2, 'Delete Role');
-INSERT INTO sub_modules (module_id, name) VALUES (2, 'Add Role Permission');
-INSERT INTO sub_modules (module_id, name) VALUES (2, 'View Role Permission');
-INSERT INTO sub_modules (module_id, name) VALUES (2, 'Edit Role Permission');
-INSERT INTO sub_modules (module_id, name) VALUES (2, 'Delete Role Permission');
+INSERT INTO sub_modules (module_id, name) VALUES (3, 'Add Academic Year');
+INSERT INTO sub_modules (module_id, name) VALUES (3, 'View Academic Year');
+INSERT INTO sub_modules (module_id, name) VALUES (3, 'Edit Academic Year');
+INSERT INTO sub_modules (module_id, name) VALUES (3, 'Delete Academic Year');
+INSERT INTO sub_modules (module_id, name) VALUES (3, 'Set Current Academic Year');
+INSERT INTO sub_modules (module_id, name) VALUES (4, 'Add Course');
+INSERT INTO sub_modules (module_id, name) VALUES (4, 'View Course');
+INSERT INTO sub_modules (module_id, name) VALUES (4, 'Edit Course');
+INSERT INTO sub_modules (module_id, name) VALUES (4, 'Delete Course');
+INSERT INTO sub_modules (module_id, name) VALUES (5, 'Add Section');
+INSERT INTO sub_modules (module_id, name) VALUES (5, 'View Section');
+INSERT INTO sub_modules (module_id, name) VALUES (5, 'Edit Section');
+INSERT INTO sub_modules (module_id, name) VALUES (5, 'Delete Section');
+INSERT INTO sub_modules (module_id, name) VALUES (6, 'Add Subject');
+INSERT INTO sub_modules (module_id, name) VALUES (6, 'View Subject');
+INSERT INTO sub_modules (module_id, name) VALUES (6, 'Edit Subject');
+INSERT INTO sub_modules (module_id, name) VALUES (6, 'Delete Subject');
 
 
 -- Table: roles
 CREATE TABLE roles (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) UNIQUE NOT NULL,
+    description VARCHAR(255),
     institute_id INTEGER NOT NULL DEFAULT 0,
     status INTEGER DEFAULT 1
 );
@@ -52,7 +70,7 @@ CREATE TABLE role_permission (
     UNIQUE(role_id, module_ids, sub_module_ids, institute_id,status)
 );
 INSERT INTO role_permission (role_id, module_ids, sub_module_ids, institute_id, status, created_by, updated_by) VALUES
-(1, '1,2', '1,2,3,4,5,6,7,8,9,10,11,12', 0, 1, 0, 0);
+(1, '1,2', '1,2,3,4,5,6,7,8', 0, 1, 0, 0);
 
 -- Table: institutes
 CREATE TABLE institutes (
@@ -106,10 +124,12 @@ CREATE TABLE users (
     blood_group VARCHAR(5),
     caste VARCHAR(50),
     religion VARCHAR(50),
-    login_flag SMALLINT DEFAULT 0
+    login_flag SMALLINT DEFAULT 0,
+    academic_year INTEGER NOT NULL
 );
 CREATE TABLE students (
-    id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id) ON DELETE CASCADE,
     admission_no VARCHAR(50) UNIQUE NOT NULL,
     class_id INT,
     section_id INT,
@@ -131,15 +151,15 @@ CREATE TABLE students (
 );
 CREATE TABLE parents (
     id SERIAL PRIMARY KEY,
-    parent_id INT REFERENCES users(id) ON DELETE CASCADE,
-    student_id INT REFERENCES users(id) ON DELETE CASCADE,
+    parent_user_id INT REFERENCES users(id) ON DELETE CASCADE,
+    student_user_id INT REFERENCES users(id) ON DELETE CASCADE,
     relation VARCHAR(50) CHECK (relation IN ('father', 'mother', 'guardian')),
     phone VARCHAR(15),
     occupation VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status SMALLINT DEFAULT 1,
     institute_id INT NOT NULL,
-    UNIQUE(student_id, parent_id, status) 
+    UNIQUE(student_user_id, parent_user_id, status) 
 );
 
 
@@ -177,6 +197,7 @@ CREATE TABLE course (
     created_by INTEGER NOT NULL,
     updated_by INTEGER NOT NULL,
     institute_id INTEGER NOT NULL,
+    academic_year INTEGER NOT NULL,
     status INTEGER DEFAULT 1
 );
 
@@ -188,7 +209,25 @@ CREATE TABLE section (
     created_by INTEGER NOT NULL,
     updated_by INTEGER NOT NULL,
     institute_id INTEGER NOT NULL,
-    status INTEGER DEFAULT 1
+    academic_year INTEGER NOT NULL,
+    course_id INTEGER NOT NULL,
+    status INTEGER DEFAULT 1,
+    capacity INTEGER NOT NULL
 );
 
---token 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
+CREATE TABLE subjects (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255),
+    subject_type INTEGER NOT NULL,
+    institute_id INTEGER NOT NULL,
+    academic_year INTEGER NOT NULL,
+    course_id INTEGER NOT NULL,
+    section_id INTEGER NOT NULL,
+    created_by INTEGER NOT NULL,
+    updated_by INTEGER NOT NULL,
+    status INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+--token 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
